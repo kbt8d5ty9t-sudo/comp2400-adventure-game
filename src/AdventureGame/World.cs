@@ -1,0 +1,15 @@
+namespace AdventureGame;
+
+internal static class World
+{
+    public static Player Create()
+    {
+        Room entrance = new("Entrance", "Daylight spills across the stone floor.");
+        Room gallery = new("Gallery", "Faded banners hang along the walls.");
+        Room archive = new("Archive", "Dust coats the shelves of old chronicles.");
+
+        entrance.Connect(Direction.East, gallery);
+        gallery.Connect(Direction.North, archive);
+        return new Player(entrance);
+    }
+}

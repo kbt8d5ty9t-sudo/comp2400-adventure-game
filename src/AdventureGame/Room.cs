@@ -1,0 +1,46 @@
+namespace AdventureGame;
+
+internal enum Direction { North, South, East, West }
+
+internal static class Directions
+{
+    public static Direction? Parse(string name) => name.ToUpperInvariant() switch
+    {
+        "NORTH" => Direction.North,
+        "SOUTH" => Direction.South,
+        "EAST" => Direction.East,
+        "WEST" => Direction.West,
+        _ => null
+    };
+
+    public static Direction Opposite(this Direction direction) => direction switch
+    {
+        Direction.North => Direction.South,
+        Direction.South => Direction.North,
+        Direction.East => Direction.West,
+        Direction.West => Direction.East,
+        _ => throw new ArgumentOutOfRangeException(nameof(direction))
+    };
+}
+
+internal sealed class Room(string name, string description)
+{
+    private readonly Dictionary<Direction, Room> exits = new();
+
+    public string Name { get; } = name;
+    public string Description { get; } = description;
+    public IEnumerable<Direction> Exits => exits.Keys;
+
+    public Room? Destination(Direction direction) => exits.GetValueOrDefault(direction);
+
+    public void Connect(Direction direction, Room destination)
+    {
+        Direction reverse = direction.Opposite();
+        if (ReferenceEquals(this, destination) || exits.ContainsKey(direction)
+            || destination.exits.ContainsKey(reverse))
+            throw new InvalidOperationException("Both ends of a passage must be free.");
+
+        exits.Add(direction, destination);
+        destination.exits.Add(reverse, this);
+    }
+}
