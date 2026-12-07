@@ -27,6 +27,22 @@ internal sealed class Room(string name, string description)
 {
     private readonly Dictionary<Direction, Room> exits = new();
 
+    private readonly List<Item> items = new();
+
+    public IReadOnlyList<Item> Items => items.AsReadOnly();
+
+    public void PlaceItem(Item item)
+    {
+        if (items.Contains(item))
+            throw new InvalidOperationException("The item is already here.");
+        items.Add(item);
+    }
+
+    public Item? FindItem(string name) => items.Find(item =>
+        item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    public bool RemoveItem(Item item) => items.Remove(item);
+
     public string Name { get; } = name;
     public string Description { get; } = description;
     public IEnumerable<Direction> Exits => exits.Keys;

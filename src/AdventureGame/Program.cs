@@ -6,7 +6,7 @@ internal static class Program
     {
         Player player = World.Create();
         Console.WriteLine("Adventure Game");
-        Console.WriteLine("Commands: GO <direction>, LOOK, QUIT");
+        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item>, DROP <item>, INVENTORY, QUIT");
         Console.WriteLine(player.Describe());
         while (true)
         {
@@ -28,6 +28,15 @@ internal static class Program
                 case "GO" when words.Length == 2:
                     Console.WriteLine(Directions.Parse(words[1]) is Direction direction
                         ? player.Move(direction) : "Unknown direction.");
+                    break;
+                case "TAKE" when words.Length >= 2:
+                    Console.WriteLine(player.Take(string.Join(" ", words[1..])));
+                    break;
+                case "DROP" when words.Length >= 2:
+                    Console.WriteLine(player.Drop(string.Join(" ", words[1..])));
+                    break;
+                case "INVENTORY" when words.Length == 1:
+                    Console.WriteLine(player.DescribeInventory());
                     break;
                 default:
                     Console.WriteLine("Unknown command or invalid arguments.");

@@ -10,6 +10,9 @@ internal static class World
 
         entrance.Connect(Direction.East, gallery);
         gallery.Connect(Direction.North, archive);
+        gallery.PlaceItem(new Item("Old Coin", "A tarnished coin with a faded crest."));
+        gallery.PlaceItem(new Item("Copper Ring", "A dull copper ring."));
+        archive.PlaceItem(new Item("Brass Token", "A square token stamped with a tower."));
         return new Player(entrance);
     }
 }

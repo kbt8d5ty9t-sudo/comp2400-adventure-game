@@ -2,6 +2,40 @@ namespace AdventureGame;
 
 internal sealed class Player(Room entrance)
 {
+    private readonly List<Item> inventory = new();
+
+    public IReadOnlyList<Item> Inventory => inventory.AsReadOnly();
+
+    public string Take(string name)
+    {
+        Item? item = Location.FindItem(name);
+        if (item is null)
+            return $"There is no collectible {name} here.";
+
+        Location.RemoveItem(item);
+        inventory.Add(item);
+        return $"You take the {item.Name}.";
+    }
+
+    public Item? FindCarried(string name) => inventory.Find(item =>
+        item.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    public string Drop(string name)
+    {
+        Item? item = FindCarried(name);
+        if (item is null)
+            return $"You are not carrying {name}.";
+
+        Location.PlaceItem(item);
+        inventory.Remove(item);
+        return $"You drop the {item.Name}.";
+    }
+
+    public string DescribeInventory() => $"Inventory: {ListItems(inventory)}";
+
+    private static string ListItems(IReadOnlyList<Item> items) =>
+        items.Count == 0 ? "(empty)" : string.Join(", ", items.Select(item => item.Name));
+
     public Room Location { get; private set; } = entrance;
 
     public string Move(Direction direction)
@@ -15,5 +49,5 @@ internal sealed class Player(Room entrance)
     }
 
     public string Describe() =>
-        $"{Location.Name}\n{Location.Description}\nExits: {string.Join(", ", Location.Exits)}";
+        $"{Location.Name}\n{Location.Description}\nExits: {string.Join(", ", Location.Exits)}\nItems: {ListItems(Location.Items)}";
 }
