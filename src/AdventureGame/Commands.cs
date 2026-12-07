@@ -76,3 +76,17 @@ internal sealed class QuitCommand() : Command("QUIT", 0, 0)
 
     public override string Execute(Player player, Arguments arguments) => "Goodbye.";
 }
+
+internal sealed class UseCommand() : Command("USE <item>", 1)
+{
+    public override bool IsSafeInDarkness(Player player, Arguments arguments) =>
+        player.FindCarried(arguments.Name) is Lamp { IsOn: false };
+
+    public override string Execute(Player player, Arguments arguments) =>
+        player.FindCarried(arguments.Name) switch
+        {
+            null => $"You are not carrying {arguments.Name}.",
+            Lamp lamp => lamp.Toggle(),
+            Item item => $"You cannot use the {item.Name}."
+        };
+}

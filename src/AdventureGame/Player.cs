@@ -39,7 +39,9 @@ internal sealed class Player(Room entrance)
     public Room Location { get; private set; } = entrance;
 
     public Direction? ReturnDirection { get; private set; }
-    public bool HasLight => Location.IsLit;
+    public bool HasLight => Location.IsLit
+        || inventory.OfType<Lamp>().Any(lamp => lamp.IsOn)
+        || Location.Items.OfType<Lamp>().Any(lamp => lamp.IsOn);
 
     public string Move(Direction direction)
     {
