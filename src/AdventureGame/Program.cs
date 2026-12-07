@@ -41,11 +41,13 @@ internal static class Program
             if (!player.HasLight && !command.IsSafeInDarkness(player, arguments))
             {
                 output.WriteLine(command.Interrupted(arguments));
-                return;
+                player.Defeat();
             }
-
-            output.WriteLine(command.Execute(player, arguments));
-            if (command is QuitCommand)
+            else
+            {
+                output.WriteLine(command.Execute(player, arguments));
+            }
+            if (command is QuitCommand || player.Health == Health.Defeated)
                 return;
         }
     }

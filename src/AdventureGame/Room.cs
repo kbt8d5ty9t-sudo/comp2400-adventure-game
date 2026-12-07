@@ -45,6 +45,18 @@ internal sealed class Room(string name, string description, bool isLit = true)
         destination.doors.Add(reverse, door);
     }
 
+    private readonly List<Goblin> goblins = new();
+    public IReadOnlyList<Goblin> Goblins => goblins.AsReadOnly();
+
+    public void PlaceGoblin(Goblin goblin)
+    {
+        if (Destination(goblin.GuardedExit) is null || Guard(goblin.GuardedExit) is not null)
+            throw new InvalidOperationException("A goblin needs an existing unguarded exit.");
+        goblins.Add(goblin);
+    }
+
+    public Goblin? Guard(Direction direction) => goblins.Find(goblin => goblin.GuardedExit == direction);
+
     private readonly List<Item> items = new();
 
     public IReadOnlyList<Item> Items => items.AsReadOnly();

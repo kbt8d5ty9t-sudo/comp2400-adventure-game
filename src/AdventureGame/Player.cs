@@ -1,7 +1,15 @@
 namespace AdventureGame;
 
+internal enum Health { Healthy, Wounded, Defeated }
+
 internal sealed class Player(Room entrance)
 {
+    public Health Health { get; private set; } = Health.Healthy;
+
+    public void SufferAttack() => Health = Health == Health.Healthy ? Health.Wounded : Health.Defeated;
+
+    public void Defeat() => Health = Health.Defeated;
+
     private readonly List<Item> inventory = new();
 
     public IReadOnlyList<Item> Inventory => inventory.AsReadOnly();
@@ -52,6 +60,9 @@ internal sealed class Player(Room entrance)
         if (Location.GetDoor(direction) is Door { IsOpen: false } door)
             return $"The {door.Name} blocks the exit ({door.State}).";
 
+        if (Location.Guard(direction) is Goblin goblin)
+            return goblin.Block(this);
+
         Location = destination;
         ReturnDirection = direction.Opposite();
         return Describe();
@@ -72,6 +83,7 @@ internal sealed class Player(Room entrance)
         lines.AddRange(Location.Doors.Select(door => $"Door: {door.Name} ({door.State})"));
         if (Location.Lever is Lever lever)
             lines.Add($"Mechanism: {lever.Name} ({(lever.IsActivated ? "activated" : "idle")})");
+        lines.AddRange(Location.Goblins.Select(goblin => $"Creature: {goblin.Name} (guards {goblin.GuardedExit})"));
         return string.Join(Environment.NewLine, lines);
     }
 }

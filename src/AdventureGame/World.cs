@@ -25,6 +25,9 @@ internal static class World
         archive.AttachDoor(Direction.West, new Door("Wooden Door"));
         Room workshop = new("Workshop", "Tools and benches line the walls.");
         storage.PlaceLever(new Lever("Lever", storage, Direction.North, workshop));
+        Room innerHall = new("Inner Hall", "A quiet hall stretches behind the workshop.");
+        workshop.Connect(Direction.East, innerHall);
+        workshop.PlaceGoblin(new Goblin("Goblin", Direction.East));
         return new Player(entrance);
     }
 }
