@@ -6,7 +6,7 @@ internal static class World
     {
         Room entrance = new("Entrance", "Daylight spills across the stone floor.");
         Room gallery = new("Gallery", "Faded banners hang along the walls.");
-        Room archive = new("Archive", "Dust coats the shelves of old chronicles.");
+        Room archive = new("Archive", "Dust coats the shelves of old chronicles.", isLit: false);
 
         entrance.Connect(Direction.East, gallery);
         gallery.Connect(Direction.North, archive);

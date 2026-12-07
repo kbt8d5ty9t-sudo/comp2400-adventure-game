@@ -38,6 +38,9 @@ internal sealed class Player(Room entrance)
 
     public Room Location { get; private set; } = entrance;
 
+    public Direction? ReturnDirection { get; private set; }
+    public bool HasLight => Location.IsLit;
+
     public string Move(Direction direction)
     {
         Room? destination = Location.Destination(direction);
@@ -45,9 +48,10 @@ internal sealed class Player(Room entrance)
             return $"There is no exit {direction.ToString().ToLowerInvariant()}.";
 
         Location = destination;
+        ReturnDirection = direction.Opposite();
         return Describe();
     }
 
-    public string Describe() =>
+    public string Describe() => !HasLight ? "It is too dark to see." :
         $"{Location.Name}\n{Location.Description}\nExits: {string.Join(", ", Location.Exits)}\nItems: {ListItems(Location.Items)}";
 }

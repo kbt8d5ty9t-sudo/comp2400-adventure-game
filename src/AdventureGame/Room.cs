@@ -23,7 +23,7 @@ internal static class Directions
     };
 }
 
-internal sealed class Room(string name, string description)
+internal sealed class Room(string name, string description, bool isLit = true)
 {
     private readonly Dictionary<Direction, Room> exits = new();
 
@@ -43,6 +43,7 @@ internal sealed class Room(string name, string description)
 
     public bool RemoveItem(Item item) => items.Remove(item);
 
+    public bool IsLit { get; } = isLit;
     public string Name { get; } = name;
     public string Description { get; } = description;
     public IEnumerable<Direction> Exits => exits.Keys;

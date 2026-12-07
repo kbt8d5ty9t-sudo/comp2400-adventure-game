@@ -17,6 +17,22 @@ internal static class Program
 
             string[] words = input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             string verb = words.FirstOrDefault()?.ToUpperInvariant() ?? "";
+            if (!player.HasLight)
+            {
+                bool attemptedAction = verb switch
+                {
+                    "LOOK" or "INVENTORY" => words.Length == 1,
+                    "TAKE" or "DROP" => words.Length >= 2,
+                    "GO" => words.Length == 2 && (Directions.Parse(words[1]) is not Direction retreat || retreat != player.ReturnDirection),
+                    _ => false
+                };
+                if (attemptedAction)
+                {
+                    Console.WriteLine("A Grue finds you in the darkness. You are defeated.");
+                    return;
+                }
+            }
+
             switch (verb)
             {
                 case "QUIT" when words.Length == 1:
