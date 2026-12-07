@@ -1,0 +1,78 @@
+namespace AdventureGame;
+
+internal interface ICommand
+{
+    string Verb { get; }
+    string Syntax { get; }
+    bool TryParse(string[] words, out Arguments arguments);
+    bool IsSafeInDarkness(Player player, Arguments arguments);
+    string Interrupted(Arguments arguments);
+    string Execute(Player player, Arguments arguments);
+}
+
+internal readonly record struct Arguments(string Name, string? Target = null);
+
+internal abstract class Command(string syntax, int minimum, int maximum = int.MaxValue) : ICommand
+{
+    public string Verb => Syntax.Split(' ')[0];
+    public string Syntax { get; } = syntax;
+
+    public virtual bool TryParse(string[] words, out Arguments arguments)
+    {
+        arguments = new(string.Join(" ", words));
+        return words.Length >= minimum && words.Length <= maximum;
+    }
+
+    public virtual bool IsSafeInDarkness(Player player, Arguments arguments) => false;
+
+    public virtual string Interrupted(Arguments arguments) =>
+        "A Grue finds you in the darkness. You are defeated.";
+
+    public abstract string Execute(Player player, Arguments arguments);
+}
+
+internal sealed class GoCommand() : Command("GO <direction>", 1, 1)
+{
+    public override bool IsSafeInDarkness(Player player, Arguments arguments) =>
+        Directions.Parse(arguments.Name) is Direction direction && direction == player.ReturnDirection;
+
+    public override string Interrupted(Arguments arguments) =>
+        $"You feel for a way {arguments.Name}, but a Grue reaches you first. You are defeated.";
+
+    public override string Execute(Player player, Arguments arguments) =>
+        Directions.Parse(arguments.Name) is Direction direction
+            ? player.Move(direction) : "Unknown direction. Try NORTH, SOUTH, EAST, or WEST.";
+}
+
+internal sealed class LookCommand() : Command("LOOK", 0, 0)
+{
+    public override string Execute(Player player, Arguments arguments) => player.Describe();
+}
+
+internal sealed class TakeCommand() : Command("TAKE <item>", 1)
+{
+    public override string Execute(Player player, Arguments arguments) => player.Take(arguments.Name);
+}
+
+internal sealed class DropCommand() : Command("DROP <item>", 1)
+{
+    public override string Interrupted(Arguments arguments) =>
+        "You fumble in the dark. A Grue strikes before you can drop anything. You are defeated.";
+
+    public override string Execute(Player player, Arguments arguments) => player.Drop(arguments.Name);
+}
+
+internal sealed class InventoryCommand() : Command("INVENTORY", 0, 0)
+{
+    public override string Interrupted(Arguments arguments) =>
+        "You reach for your pack and hear a Grue breathing beside you. You are defeated.";
+
+    public override string Execute(Player player, Arguments arguments) => player.DescribeInventory();
+}
+
+internal sealed class QuitCommand() : Command("QUIT", 0, 0)
+{
+    public override bool IsSafeInDarkness(Player player, Arguments arguments) => true;
+
+    public override string Execute(Player player, Arguments arguments) => "Goodbye.";
+}

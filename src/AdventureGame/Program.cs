@@ -2,62 +2,51 @@ namespace AdventureGame;
 
 internal static class Program
 {
-    private static void Main()
+    private static void Main() => Run(Console.In, Console.Out);
+
+    internal static void Run(TextReader input, TextWriter output)
     {
         Player player = World.Create();
-        Console.WriteLine("Adventure Game");
-        Console.WriteLine("Commands: GO <direction>, LOOK, TAKE <item>, DROP <item>, INVENTORY, QUIT");
-        Console.WriteLine(player.Describe());
+        ICommand[] commands =
+        [
+            new GoCommand(), new LookCommand(), new TakeCommand(), new DropCommand(),
+            new InventoryCommand(), new QuitCommand()
+        ];
+        var byVerb = commands.ToDictionary(command => command.Verb, StringComparer.OrdinalIgnoreCase);
+
+        output.WriteLine("Adventure Game");
+        output.WriteLine($"Commands: {string.Join(", ", commands.Select(command => command.Syntax))}");
+        output.WriteLine(player.Describe());
+
         while (true)
         {
-            Console.Write("> ");
-            string? input = Console.ReadLine();
-            if (input is null)
+            output.Write("> ");
+            string? line = input.ReadLine();
+            if (line is null)
                 return;
 
-            string[] words = input.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            string verb = words.FirstOrDefault()?.ToUpperInvariant() ?? "";
-            if (!player.HasLight)
+            string[] words = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length == 0 || !byVerb.TryGetValue(words[0], out ICommand? command))
             {
-                bool attemptedAction = verb switch
-                {
-                    "LOOK" or "INVENTORY" => words.Length == 1,
-                    "TAKE" or "DROP" => words.Length >= 2,
-                    "GO" => words.Length == 2 && (Directions.Parse(words[1]) is not Direction retreat || retreat != player.ReturnDirection),
-                    _ => false
-                };
-                if (attemptedAction)
-                {
-                    Console.WriteLine("A Grue finds you in the darkness. You are defeated.");
-                    return;
-                }
+                output.WriteLine("Unknown command.");
+                continue;
             }
 
-            switch (verb)
+            if (!command.TryParse(words[1..], out Arguments arguments))
             {
-                case "QUIT" when words.Length == 1:
-                    Console.WriteLine("Goodbye.");
-                    return;
-                case "LOOK" when words.Length == 1:
-                    Console.WriteLine(player.Describe());
-                    break;
-                case "GO" when words.Length == 2:
-                    Console.WriteLine(Directions.Parse(words[1]) is Direction direction
-                        ? player.Move(direction) : "Unknown direction.");
-                    break;
-                case "TAKE" when words.Length >= 2:
-                    Console.WriteLine(player.Take(string.Join(" ", words[1..])));
-                    break;
-                case "DROP" when words.Length >= 2:
-                    Console.WriteLine(player.Drop(string.Join(" ", words[1..])));
-                    break;
-                case "INVENTORY" when words.Length == 1:
-                    Console.WriteLine(player.DescribeInventory());
-                    break;
-                default:
-                    Console.WriteLine("Unknown command or invalid arguments.");
-                    break;
+                output.WriteLine($"Invalid arguments. Usage: {command.Syntax}");
+                continue;
             }
+
+            if (!player.HasLight && !command.IsSafeInDarkness(player, arguments))
+            {
+                output.WriteLine(command.Interrupted(arguments));
+                return;
+            }
+
+            output.WriteLine(command.Execute(player, arguments));
+            if (command is QuitCommand)
+                return;
         }
     }
 }
