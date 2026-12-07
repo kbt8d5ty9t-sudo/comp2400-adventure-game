@@ -97,3 +97,10 @@ internal sealed class OpenCommand() : Command("OPEN <object>", 1)
         player.Location.FindDoor(arguments.Name) is Door door
             ? door.Open(player) : $"There is no openable {arguments.Name} here.";
 }
+
+internal sealed class InteractCommand() : Command("INTERACT <object>", 1)
+{
+    public override string Execute(Player player, Arguments arguments) =>
+        player.Location.Lever is Lever lever && lever.Name.Equals(arguments.Name, StringComparison.OrdinalIgnoreCase)
+            ? lever.Interact() : $"There is no interactable {arguments.Name} here.";
+}

@@ -23,6 +23,8 @@ internal static class World
 
         archive.Connect(Direction.West, alcove);
         archive.AttachDoor(Direction.West, new Door("Wooden Door"));
+        Room workshop = new("Workshop", "Tools and benches line the walls.");
+        storage.PlaceLever(new Lever("Lever", storage, Direction.North, workshop));
         return new Player(entrance);
     }
 }

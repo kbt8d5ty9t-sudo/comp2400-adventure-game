@@ -70,6 +70,8 @@ internal sealed class Player(Room entrance)
             $"Items: {ListItems(Location.Items)}"
         ];
         lines.AddRange(Location.Doors.Select(door => $"Door: {door.Name} ({door.State})"));
+        if (Location.Lever is Lever lever)
+            lines.Add($"Mechanism: {lever.Name} ({(lever.IsActivated ? "activated" : "idle")})");
         return string.Join(Environment.NewLine, lines);
     }
 }

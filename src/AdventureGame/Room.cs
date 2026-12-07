@@ -61,6 +61,15 @@ internal sealed class Room(string name, string description, bool isLit = true)
 
     public bool RemoveItem(Item item) => items.Remove(item);
 
+    public Lever? Lever { get; private set; }
+
+    public void PlaceLever(Lever lever)
+    {
+        if (Lever is not null)
+            throw new InvalidOperationException("This room already has a lever.");
+        Lever = lever;
+    }
+
     public bool IsLit { get; } = isLit;
     public string Name { get; } = name;
     public string Description { get; } = description;
