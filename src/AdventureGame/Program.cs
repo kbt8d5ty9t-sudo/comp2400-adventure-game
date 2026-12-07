@@ -10,7 +10,7 @@ internal static class Program
         ICommand[] commands =
         [
             new GoCommand(), new LookCommand(), new TakeCommand(), new DropCommand(),
-            new UseCommand(), new InventoryCommand(), new QuitCommand()
+            new UseCommand(), new OpenCommand(), new InventoryCommand(), new QuitCommand()
         ];
         var byVerb = commands.ToDictionary(command => command.Verb, StringComparer.OrdinalIgnoreCase);
 

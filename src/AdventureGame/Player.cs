@@ -49,11 +49,27 @@ internal sealed class Player(Room entrance)
         if (destination is null)
             return $"There is no exit {direction.ToString().ToLowerInvariant()}.";
 
+        if (Location.GetDoor(direction) is Door { IsOpen: false } door)
+            return $"The {door.Name} blocks the exit ({door.State}).";
+
         Location = destination;
         ReturnDirection = direction.Opposite();
         return Describe();
     }
 
-    public string Describe() => !HasLight ? "It is too dark to see." :
-        $"{Location.Name}\n{Location.Description}\nExits: {string.Join(", ", Location.Exits)}\nItems: {ListItems(Location.Items)}";
+    public string Describe()
+    {
+        if (!HasLight)
+            return "It is too dark to see.";
+
+        List<string> lines =
+        [
+            Location.Name,
+            Location.Description,
+            $"Exits: {string.Join(", ", Location.Exits)}",
+            $"Items: {ListItems(Location.Items)}"
+        ];
+        lines.AddRange(Location.Doors.Select(door => $"Door: {door.Name} ({door.State})"));
+        return string.Join(Environment.NewLine, lines);
+    }
 }

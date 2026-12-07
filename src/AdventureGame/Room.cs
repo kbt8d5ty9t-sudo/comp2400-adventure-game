@@ -27,6 +27,24 @@ internal sealed class Room(string name, string description, bool isLit = true)
 {
     private readonly Dictionary<Direction, Room> exits = new();
 
+    private readonly Dictionary<Direction, Door> doors = new();
+
+    public IEnumerable<Door> Doors => doors.Values;
+    public Door? GetDoor(Direction direction) => doors.GetValueOrDefault(direction);
+    public Door? FindDoor(string name) => Doors.FirstOrDefault(door =>
+        door.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    public void AttachDoor(Direction direction, Door door)
+    {
+        Room? destination = Destination(direction);
+        Direction reverse = direction.Opposite();
+        if (destination is null || doors.ContainsKey(direction) || destination.doors.ContainsKey(reverse))
+            throw new InvalidOperationException("A door needs an existing passage without a door.");
+
+        doors.Add(direction, door);
+        destination.doors.Add(reverse, door);
+    }
+
     private readonly List<Item> items = new();
 
     public IReadOnlyList<Item> Items => items.AsReadOnly();

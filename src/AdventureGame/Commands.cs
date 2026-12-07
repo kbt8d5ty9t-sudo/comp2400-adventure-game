@@ -90,3 +90,10 @@ internal sealed class UseCommand() : Command("USE <item>", 1)
             Item item => $"You cannot use the {item.Name}."
         };
 }
+
+internal sealed class OpenCommand() : Command("OPEN <object>", 1)
+{
+    public override string Execute(Player player, Arguments arguments) =>
+        player.Location.FindDoor(arguments.Name) is Door door
+            ? door.Open(player) : $"There is no openable {arguments.Name} here.";
+}

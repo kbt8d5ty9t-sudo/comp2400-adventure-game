@@ -14,6 +14,15 @@ internal static class World
         gallery.PlaceItem(new Item("Copper Ring", "A dull copper ring."));
         gallery.PlaceItem(new Lamp());
         archive.PlaceItem(new Item("Brass Token", "A square token stamped with a tower."));
+        Room storage = new("Storage", "Wooden crates are stacked along the walls.");
+        Room alcove = new("Alcove", "A sliver of daylight falls through a crack in the ceiling.");
+        Item ironKey = new("Iron Key", "A cold iron key with a square bow.");
+        gallery.Connect(Direction.East, storage);
+        gallery.AttachDoor(Direction.East, new Door("Iron Door", ironKey));
+        archive.PlaceItem(ironKey);
+
+        archive.Connect(Direction.West, alcove);
+        archive.AttachDoor(Direction.West, new Door("Wooden Door"));
         return new Player(entrance);
     }
 }
