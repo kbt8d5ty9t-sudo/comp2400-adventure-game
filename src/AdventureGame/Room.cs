@@ -31,8 +31,21 @@ internal sealed class Room(string name, string description, bool isLit = true)
 
     public IEnumerable<Door> Doors => doors.Values;
     public Door? GetDoor(Direction direction) => doors.GetValueOrDefault(direction);
-    public Door? FindDoor(string name) => Doors.FirstOrDefault(door =>
-        door.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    public TreasureChest? Chest { get; private set; }
+
+    public void PlaceChest(TreasureChest chest)
+    {
+        if (Chest is not null)
+            throw new InvalidOperationException("This room already has a chest.");
+        Chest = chest;
+    }
+
+    public IOpenable? FindOpenable(string name)
+    {
+        if (Chest is not null && Chest.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+            return Chest;
+        return Doors.FirstOrDefault(door => door.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
 
     public void AttachDoor(Direction direction, Door door)
     {
@@ -79,14 +92,20 @@ internal sealed class Room(string name, string description, bool isLit = true)
 
     public bool RemoveItem(Item item) => items.Remove(item);
 
-    public Lever? Lever { get; private set; }
+    private readonly List<IInteractable> interactables = new();
+    public IReadOnlyList<IInteractable> Interactables => interactables.AsReadOnly();
 
-    public void PlaceLever(Lever lever)
+    public void PlaceInteractable(IInteractable interactable)
     {
-        if (Lever is not null)
-            throw new InvalidOperationException("This room already has a lever.");
-        Lever = lever;
+        ArgumentNullException.ThrowIfNull(interactable);
+        if (string.IsNullOrWhiteSpace(interactable.Name) || FindInteractable(interactable.Name) is not null)
+            throw new InvalidOperationException("An interactive object needs a unique name in its room.");
+
+        interactables.Add(interactable);
     }
+
+    public IInteractable? FindInteractable(string name) => interactables.Find(target =>
+        target.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
     public bool IsLit { get; } = isLit;
     public string Name { get; } = name;

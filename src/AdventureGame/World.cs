@@ -2,7 +2,7 @@ namespace AdventureGame;
 
 internal static class World
 {
-    public static Player Create()
+    public static (Player Player, Item Treasure) Create()
     {
         Room entrance = new("Entrance", "Daylight spills across the stone floor.");
         Room gallery = new("Gallery", "Faded banners hang along the walls.");
@@ -23,13 +23,18 @@ internal static class World
 
         archive.Connect(Direction.West, alcove);
         archive.AttachDoor(Direction.West, new Door("Wooden Door"));
+        alcove.PlaceItem(new Lamp("Spare Lamp"));
         Room workshop = new("Workshop", "Tools and benches line the walls.");
-        storage.PlaceLever(new Lever("Lever", storage, Direction.North, workshop));
+        storage.PlaceInteractable(new Lever("Lever", storage, Direction.North, workshop));
         Room innerHall = new("Inner Hall", "A quiet hall stretches behind the workshop.");
         workshop.Connect(Direction.East, innerHall);
         workshop.PlaceGoblin(new Goblin("Goblin", Direction.East));
         storage.PlaceItem(new Weapon());
         workshop.PlaceItem(new Potion());
-        return new Player(entrance);
+        Item chestKey = new("Chest Key", "A small brass key with a carved handle.");
+        Item treasure = new("Treasure", "An ornate golden relic.");
+        innerHall.PlaceItem(chestKey);
+        innerHall.PlaceChest(new TreasureChest("Treasure Chest", chestKey, treasure, innerHall));
+        return (new Player(entrance), treasure);
     }
 }

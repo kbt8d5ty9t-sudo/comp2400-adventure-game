@@ -6,7 +6,7 @@ internal static class Program
 
     internal static void Run(TextReader input, TextWriter output)
     {
-        Player player = World.Create();
+        (Player player, Item treasure) = World.Create();
         ICommand[] commands =
         [
             new GoCommand(), new LookCommand(), new TakeCommand(), new DropCommand(),
@@ -49,6 +49,12 @@ internal static class Program
             }
             if (command is QuitCommand || player.Health == Health.Defeated)
                 return;
+
+            if (player.Inventory.Contains(treasure))
+            {
+                output.WriteLine("Victory! You recovered the Treasure.");
+                return;
+            }
         }
     }
 }

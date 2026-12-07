@@ -1,6 +1,6 @@
 namespace AdventureGame;
 
-internal sealed class Door(string name, Item? key = null)
+internal sealed class Door(string name, Item? key = null) : IOpenable
 {
     public string Name { get; } = name;
     public bool IsLocked => key is not null && !IsOpen;

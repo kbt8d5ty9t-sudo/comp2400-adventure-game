@@ -92,9 +92,10 @@ internal sealed class Player(Room entrance)
             $"Items: {ListItems(Location.Items)}"
         ];
         lines.AddRange(Location.Doors.Select(door => $"Door: {door.Name} ({door.State})"));
-        if (Location.Lever is Lever lever)
-            lines.Add($"Mechanism: {lever.Name} ({(lever.IsActivated ? "activated" : "idle")})");
+        lines.AddRange(Location.Interactables.Select(target => $"Mechanism: {target.Name} ({target.Status})"));
         lines.AddRange(Location.Goblins.Select(goblin => $"Creature: {goblin.Name} (guards {goblin.GuardedExit})"));
+        if (Location.Chest is TreasureChest chest)
+            lines.Add($"Container: {chest.Name} ({chest.State})");
         return string.Join(Environment.NewLine, lines);
     }
 }

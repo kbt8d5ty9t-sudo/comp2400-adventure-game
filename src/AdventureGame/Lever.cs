@@ -1,9 +1,11 @@
 namespace AdventureGame;
 
-internal sealed class Lever(string name, Room origin, Direction direction, Room destination)
+internal sealed class Lever(string name, Room origin, Direction direction, Room destination) : IInteractable
 {
     public string Name { get; } = name;
     public bool IsActivated => ReferenceEquals(origin.Destination(direction), destination);
+
+    public string Status => IsActivated ? "activated" : "inactive";
 
     public string Interact()
     {
