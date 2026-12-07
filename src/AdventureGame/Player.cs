@@ -39,6 +39,17 @@ internal sealed class Player(Room entrance)
         return $"You drop the {item.Name}.";
     }
 
+    public string Drink(Potion potion)
+    {
+        if (Health != Health.Wounded)
+            return "You do not need a Potion.";
+        if (!inventory.Remove(potion))
+            return "You are not carrying that Potion.";
+
+        Health = Health.Healthy;
+        return "You drink the Potion. You are healthy again.";
+    }
+
     public string DescribeInventory() => $"Inventory: {ListItems(inventory)}";
 
     private static string ListItems(IReadOnlyList<Item> items) =>

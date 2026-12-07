@@ -28,6 +28,8 @@ internal static class World
         Room innerHall = new("Inner Hall", "A quiet hall stretches behind the workshop.");
         workshop.Connect(Direction.East, innerHall);
         workshop.PlaceGoblin(new Goblin("Goblin", Direction.East));
+        storage.PlaceItem(new Weapon());
+        workshop.PlaceItem(new Potion());
         return new Player(entrance);
     }
 }

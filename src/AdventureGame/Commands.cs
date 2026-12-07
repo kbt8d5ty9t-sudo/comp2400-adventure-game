@@ -77,18 +77,29 @@ internal sealed class QuitCommand() : Command("QUIT", 0, 0)
     public override string Execute(Player player, Arguments arguments) => "Goodbye.";
 }
 
-internal sealed class UseCommand() : Command("USE <item>", 1)
+internal sealed class UseCommand() : Command("USE <item> [ON <target>]", 1)
 {
+    public override bool TryParse(string[] words, out Arguments arguments)
+    {
+        arguments = default;
+        int separator = Array.FindIndex(words, IsSeparator);
+        if (separator < 0)
+            return base.TryParse(words, out arguments);
+        if (separator == 0 || separator == words.Length - 1 || words[(separator + 1)..].Any(IsSeparator))
+            return false;
+
+        arguments = new(string.Join(" ", words[..separator]), string.Join(" ", words[(separator + 1)..]));
+        return true;
+    }
+
+    private static bool IsSeparator(string word) => word.Equals("ON", StringComparison.OrdinalIgnoreCase);
+
     public override bool IsSafeInDarkness(Player player, Arguments arguments) =>
-        player.FindCarried(arguments.Name) is Lamp { IsOn: false };
+        arguments.Target is null && player.FindCarried(arguments.Name) is Lamp { IsOn: false };
 
     public override string Execute(Player player, Arguments arguments) =>
-        player.FindCarried(arguments.Name) switch
-        {
-            null => $"You are not carrying {arguments.Name}.",
-            Lamp lamp => lamp.Toggle(),
-            Item item => $"You cannot use the {item.Name}."
-        };
+        player.FindCarried(arguments.Name)?.Use(player, arguments.Target)
+            ?? $"You are not carrying {arguments.Name}.";
 }
 
 internal sealed class OpenCommand() : Command("OPEN <object>", 1)

@@ -55,6 +55,12 @@ internal sealed class Room(string name, string description, bool isLit = true)
         goblins.Add(goblin);
     }
 
+    public bool RemoveGoblin(string name)
+    {
+        Goblin? goblin = goblins.Find(candidate => candidate.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return goblin is not null && goblins.Remove(goblin);
+    }
+
     public Goblin? Guard(Direction direction) => goblins.Find(goblin => goblin.GuardedExit == direction);
 
     private readonly List<Item> items = new();
