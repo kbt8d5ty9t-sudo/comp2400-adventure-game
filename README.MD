@@ -4,10 +4,10 @@ A C# console adventure. Explore the dungeon, open its passages, and recover the 
 
 ## Clone, build, test, and run
 
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). Replace `SOURCE` with the repository URL or a local repository path.
+Install the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```sh
-git clone SOURCE AdventureGame
+git clone https://github.com/kbt8d5ty9t-sudo/comp2400-adventure-game.git AdventureGame
 cd AdventureGame
 dotnet restore
 dotnet build --no-restore
